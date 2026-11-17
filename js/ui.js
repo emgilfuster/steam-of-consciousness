@@ -502,6 +502,8 @@ document.addEventListener('keydown', (ev) => {
 
 // ---------------- title ----------------
 function showTitle() {
+  G = null; // drop the finished run so its game-over modal can't sit on top of the title screen
+  $('#modal').className = ''; $('#modal').innerHTML = '';
   $('#app').classList.add('hidden');
   const el = $('#title'); el.classList.remove('hidden');
   const params = new URLSearchParams(location.search);

@@ -92,7 +92,7 @@ main { display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
 .node .gear { fill: #b88c3a; stroke: #4a3418; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: spin 18s linear infinite; }
 .node:hover .body { filter: brightness(1.35); }
 .node.dormant { opacity: .5; }
-.node.sel .halo { stroke: var(--brass-hi); stroke-width: 2.5; stroke-dasharray: 5 4; animation: spin 6s linear infinite; transform-origin: center; }
+.node.sel .halo { stroke: var(--brass-hi); stroke-width: 2.5; stroke-dasharray: 5 4; animation: spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
 .node.t-atk .halo { stroke: #ff6b4a; stroke-width: 3; animation: pulse 1.1s ease-in-out infinite; }
 .node.t-fort .halo { stroke: var(--verdigris); stroke-width: 3; animation: pulse 1.1s ease-in-out infinite; }
 .node.t-card .halo { stroke: #b48ee6; stroke-width: 3; animation: pulse 1.1s ease-in-out infinite; }
