@@ -7,8 +7,8 @@ Open `index.html` in a browser (works offline, no build step). Add `?seed=your-s
 or type one on the title screen.
 
 ## Controls
-Mouse, plus: `1-9` play card · `A` play all · `R` roll · `B` blitz · `F` fortify · `E` end turn ·
-`D` deck · `H` help · `Esc` cancel · `Shift`-click place all Inquiries · right-click own node to fortify there.
+Mouse, plus: `1-9` play card · `R` roll · `B` roll all · `Esc` end or take back an action · `E` end turn ·
+`D` deck · `H` help · `Enter` confirm a move · right-click also ends an action.
 
 ## Code
 Plain JS, no dependencies, loaded as classic scripts so `file://` works.

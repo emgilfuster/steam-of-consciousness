@@ -1,133 +1,98 @@
 // Static game content
+// Four schools = four colours = four middle clusters.
 const DISCIPLINES = {
-  optics: {
-    name: 'Optics', color: '#6fb3d2', glyph: '◎', cluster: 'The Lens Gardens', keystone: 'The Nature of Light',
-    names: ['Refraction', 'Prism', 'Reflection', 'Focal Length', 'Diffraction', 'Polarization', 'Spectrum', 'Lens Law', 'Mirage', 'Aberration', 'Interference'],
-  },
-  thermo: {
-    name: 'Thermodynamics', color: '#e07b3c', glyph: '♨', cluster: 'The Boiler Halls', keystone: 'The Arrow of Entropy',
-    names: ['Latent Heat', 'Phlogiston', 'Caloric', 'Steam Pressure', 'Convection', 'Heat Engine', 'Absolute Zero', 'Combustion', 'Expansion', 'Equilibrium'],
-  },
-  mechanics: {
-    name: 'Mechanics', color: '#b8ad94', glyph: '⚙', cluster: 'The Gearworks', keystone: 'The Laws of Motion',
-    names: ['Inertia', 'Leverage', 'Pendulum', 'Momentum', 'Torque', 'Friction', 'Gyroscope', 'Escapement', 'Pulley', 'Orbit'],
-  },
-  alchemy: {
-    name: 'Alchemy', color: '#8fc25b', glyph: '⚗', cluster: 'The Alembic Vaults', keystone: 'The Elemental Table',
-    names: ['Transmutation', 'Calcination', 'Sublimation', 'Quicksilver', 'Aqua Fortis', 'Salts', 'Distillation', 'Ferment', 'Elixir', 'Reagent'],
-  },
-  electro: {
-    name: 'Electromagnetism', color: '#b48ee6', glyph: 'ϟ', cluster: 'The Galvanic Spires', keystone: 'The Unity of Forces',
-    names: ['Lodestone', 'Galvanism', 'Static Charge', 'Induction', 'Leyden Jar', 'Arc', 'Compass', 'Current', 'Dynamo', 'Aether Wire'],
-  },
-  carto: {
-    name: 'Cartography', color: '#d8b65a', glyph: '✣', cluster: 'The Chart Rooms', keystone: 'The True Map',
-    names: ['Longitude', 'Triangulation', 'Meridian', 'Projection', 'Sextant', 'Soundings', 'Survey', 'Terra Incognita', 'Isobar', 'Coastline'],
-  },
+  red: { name: 'Thermodynamics', color: '#e8573a', glyph: '♨', cluster: 'The Boiler Halls', keystone: 'The Arrow of Entropy', role: 'attack' },
+  blue: { name: 'Optics', color: '#4aa8ec', glyph: '◎', cluster: 'The Lens Gardens', keystone: 'The Nature of Light', role: 'precision' },
+  yellow: { name: 'Mechanics', color: '#f0c43a', glyph: '⚙', cluster: 'The Gearworks', keystone: 'The Laws of Motion', role: 'movement' },
+  green: { name: 'Alchemy', color: '#5fcf5a', glyph: '⚗', cluster: 'The Alembic Vaults', keystone: 'The Elemental Table', role: 'growth' },
 };
+const NEUTRAL_COLOR = '#b9a27a';
 
-const START_CLUSTER = {
-  name: 'The Fog of Ignorance', origin: 'Curiosity', keystone: 'Willful Ignorance', color: '#9a8f80',
-  names: ['Hearsay', 'Superstition', 'Folk Remedy', 'Rumor', 'Old Almanac', 'Guesswork'],
-};
-const CENTER_CLUSTER = {
-  name: 'The Grand Synthesis', keystone: 'The Theory of Everything', color: '#f0d38a',
-  names: ['First Principles', 'Unified Field', 'Symmetry', 'Conservation', 'Causality', 'Emergence', 'Limits of Proof',
-    'Invariance', 'Universal Constant', 'The Continuum', 'Infinitesimals', 'Deep Time', 'Complexity'],
-};
+const START_CLUSTER = { name: 'The Fog of Ignorance', keystone: 'Willful Ignorance', color: '#9a8f80' };
+const CENTER_CLUSTER = { name: 'The Grand Synthesis', keystone: 'The Theory of Everything', color: '#f0d38a' };
 
 const PRINCIPLES = {
-  optics: { name: 'Principle of Refraction', text: 'Your attack dice showing 1 are rerolled once. Neutralizes Obscured wards.' },
-  thermo: { name: 'Laws of Heat', text: '+2 Inquiries per turn. Neutralizes Self-Sustaining wards.' },
-  mechanics: { name: 'Laws of Motion', text: '+1 Fortify per turn. Neutralizes Ironclad wards.' },
-  alchemy: { name: 'Conservation of Matter', text: '+2 Brass per turn. Neutralizes Volatile wards.' },
-  electro: { name: 'Unity of Forces', text: 'Attacking from a node with 6+ Inquiries rolls +1 die. Neutralizes Charged wards.' },
-  carto: { name: 'Triangulation', text: 'Conquer 2+ nodes in a turn: −1 Entropy. Neutralizes Labyrinthine wards.' },
+  red: { name: 'Laws of Heat', text: '+2 income per turn. Neutralizes Self-Sustaining wards.' },
+  blue: { name: 'Principle of Refraction', text: 'Your attack dice showing 1 are rerolled once. Neutralizes Obscured wards.' },
+  yellow: { name: 'Laws of Motion', text: 'All your moves travel along chains of your nodes. Neutralizes Ironclad wards.' },
+  green: { name: 'Conservation of Matter', text: 'Every Muster deploys +1. Neutralizes Volatile wards.' },
 };
 
 const WARDS = {
-  obscured: { name: 'Obscured', disc: 'optics', text: 'Attacker rolls 1 fewer die.' },
-  sustaining: { name: 'Self-Sustaining', disc: 'thermo', text: 'Regains 2 Doubts every enemy turn.' },
-  ironclad: { name: 'Ironclad', disc: 'mechanics', text: "+1 to defender's highest die." },
-  volatile: { name: 'Volatile', disc: 'alchemy', text: 'When you lose Inquiries in a roll, lose 1 more.' },
-  charged: { name: 'Charged', disc: 'electro', text: 'Defends with +1 die.' },
-  labyrinth: { name: 'Labyrinthine', disc: 'carto', text: 'Can only be attacked from a node with 5+ Inquiries.' },
+  sustaining: { name: 'Self-Sustaining', disc: 'red', text: 'Regains 2 Doubts every enemy turn.' },
+  obscured: { name: 'Obscured', disc: 'blue', text: 'Attacker rolls 1 fewer die.' },
+  ironclad: { name: 'Ironclad', disc: 'yellow', text: "+1 to defender's highest die." },
+  volatile: { name: 'Volatile', disc: 'green', text: 'When you lose Inquiries in a roll, lose 1 more.' },
 };
-const WARD_OF = { optics: 'obscured', thermo: 'sustaining', mechanics: 'ironclad', alchemy: 'volatile', electro: 'charged', carto: 'labyrinth' };
+const WARD_OF = { red: 'sustaining', blue: 'obscured', yellow: 'ironclad', green: 'volatile' };
 
 const ENEMY_KINDS = {
-  misconception: { name: 'Misconception', text: 'Attacks your nodes when it has 3+ more Doubts.' },
-  dogma: { name: 'Dogma', text: '+1 to its highest defense die. Never attacks. Grows slowly.' },
+  misconception: { name: 'Misconception', text: 'Attacks your nodes when it has 2+ more Doubts.' },
+  dogma: { name: 'Dogma', text: '+1 to its highest defense die. Never attacks, but often feeds +1 Doubt to a weak neighbour on your border.' },
   confusion: { name: 'Confusion', text: 'Attacks whenever it outnumbers your node.' },
   paradigm: { name: 'Paradigm', text: 'Keystone. Defends with 3 dice and grows every turn. Never attacks.' },
 };
 
-// Card effects (fx/ally/scrap) keys:
-//  inq: +N Inquiries to place     brass: +N Brass     draw: draw N     fortify: +N fortify moves
-//  entropy: change Entropy        weaken: target enemy node loses N   shield: shield one of your nodes
-//  buffs: [[type, rolls]] with type in hi (+1 your highest die), def (-1 defender highest die),
-//         tie (you win ties), die (+1 attack die)
+// Cards are actions. `parts` are resolved in order, each one needs clicks on the map:
+//   attack {rolls, hi, def, tie, die}  — a budget of attack rolls, usable against any targets
+//        hi: +1 to your highest die · def: −1 to defender's highest die · tie: you win ties · die: +1 attack die
+//   move {n, chain}  — n moves to an adjacent node of yours (chain: anywhere connected through your nodes)
+//   muster {n, nodes} — deploy up to n Inquiries from your Reserve onto a node (nodes: how many nodes)
+//   weaken {n}       — an enemy node bordering yours loses n Doubts
+//   shield {n}       — n of your nodes get +1 defense until your next turn
+// Instant effects: draw (cards), income (+N income permanently). exhaust: removed from deck when played.
 const CARDS = {
-  // starters
-  study: { name: 'Study', tag: 'neutral', rarity: 'starter', fx: { inq: 2 } },
-  hunch: { name: 'Hunch', tag: 'neutral', rarity: 'starter', fx: { brass: 1 } },
-  experiment: { name: 'Experiment', tag: 'neutral', rarity: 'starter', fx: { buffs: [['hi', 2]] } },
-  // curse
-  forgotten: { name: 'Forgotten Fact', tag: 'curse', rarity: 'curse', unplayable: true, flavor: 'You knew this once.' },
-  // neutral
-  late_night: { name: 'Late-Night Reading', tag: 'neutral', rarity: 'common', fx: { inq: 3 } },
-  grant: { name: 'Grant Proposal', tag: 'neutral', rarity: 'common', fx: { brass: 3 } },
-  wild_guess: { name: 'Wild Hypothesis', tag: 'neutral', rarity: 'common', fx: { inq: 1, buffs: [['hi', 1]] }, scrap: { inq: 3 } },
-  notebook: { name: 'Pocket Notebook', tag: 'neutral', rarity: 'uncommon', fx: { draw: 1, inq: 1 } },
-  review: { name: 'Systematic Review', tag: 'neutral', rarity: 'uncommon', fx: { fortify: 1, inq: 2 } },
-  eureka: { name: 'Eureka!', tag: 'neutral', rarity: 'rare', fx: { inq: 4, draw: 1 } },
-  // optics
-  lens: { name: 'Lens Grinding', tag: 'optics', rarity: 'common', fx: { buffs: [['hi', 2]] }, ally: { inq: 1 } },
-  obscura: { name: 'Camera Obscura', tag: 'optics', rarity: 'common', fx: { inq: 2 }, ally: { buffs: [['def', 2]] } },
-  spectroscope: { name: 'Spectroscope', tag: 'optics', rarity: 'uncommon', fx: { buffs: [['def', 3]] }, ally: { buffs: [['hi', 1]] } },
-  focal: { name: 'Focal Point', tag: 'optics', rarity: 'rare', fx: { buffs: [['hi', 3], ['tie', 2]] }, ally: { inq: 2 } },
-  // thermodynamics
-  stoking: { name: 'Boiler Stoking', tag: 'thermo', rarity: 'common', fx: { inq: 3 }, ally: { inq: 1 } },
-  latent: { name: 'Latent Heat', tag: 'thermo', rarity: 'common', fx: { inq: 1 }, scrap: { inq: 4 } },
-  valve: { name: 'Pressure Valve', tag: 'thermo', rarity: 'uncommon', fx: { inq: 4 }, ally: { brass: 2 } },
-  engine: { name: 'Steam Engine', tag: 'thermo', rarity: 'rare', fx: { inq: 5 }, ally: { inq: 2 } },
-  // mechanics
-  gearwork: { name: 'Gearwork', tag: 'mechanics', rarity: 'common', fx: { fortify: 1, inq: 1 }, ally: { inq: 1 } },
-  rivets: { name: 'Bulwark of Rivets', tag: 'mechanics', rarity: 'common', fx: { shield: 1, inq: 1 }, ally: { brass: 1 } },
-  courier: { name: 'Clockwork Courier', tag: 'mechanics', rarity: 'uncommon', fx: { fortify: 2, inq: 1 }, ally: { inq: 2 } },
-  automaton: { name: 'Automaton', tag: 'mechanics', rarity: 'rare', fx: { inq: 3, shield: 1 }, ally: { shield: 1, inq: 1 } },
-  // alchemy
-  transmute: { name: 'Transmutation', tag: 'alchemy', rarity: 'common', fx: { brass: 2 }, ally: { brass: 2 } },
-  distill: { name: 'Distillation', tag: 'alchemy', rarity: 'uncommon', fx: { brass: 2 }, scrap: { brass: 6 } },
-  pebble: { name: "Philosopher's Pebble", tag: 'alchemy', rarity: 'uncommon', fx: { brass: 3, inq: 1 }, ally: { inq: 2 } },
-  aqua: { name: 'Aqua Regia', tag: 'alchemy', rarity: 'rare', fx: { weaken: 3 }, ally: { brass: 3 } },
-  // electromagnetism
-  spark: { name: 'Spark Gap', tag: 'electro', rarity: 'common', fx: { inq: 1, buffs: [['die', 1]] }, ally: { inq: 1 } },
-  galvanic: { name: 'Galvanic Charge', tag: 'electro', rarity: 'common', fx: { weaken: 2 }, ally: { buffs: [['hi', 1]] } },
-  arc: { name: 'Arc Discharge', tag: 'electro', rarity: 'uncommon', fx: { weaken: 2, buffs: [['die', 1]] }, ally: { inq: 1 } },
-  dynamo: { name: 'Dynamo', tag: 'electro', rarity: 'rare', fx: { inq: 2, buffs: [['die', 3]] }, ally: { inq: 2 } },
-  // cartography
-  survey: { name: 'Survey', tag: 'carto', rarity: 'common', fx: { fortify: 1, brass: 1 }, ally: { inq: 1 } },
-  field_notes: { name: 'Field Notes', tag: 'carto', rarity: 'common', fx: { draw: 1 }, ally: { inq: 1 } },
-  atlas: { name: 'Atlas of Errors', tag: 'carto', rarity: 'uncommon', fx: { entropy: -2, inq: 2 }, ally: { entropy: -1 } },
-  expedition: { name: 'Grand Expedition', tag: 'carto', rarity: 'rare', fx: { inq: 3, fortify: 2 }, ally: { draw: 1 } },
+  probe: { name: 'Probe', color: 'neutral', role: 'attack', rarity: 'starter', parts: [{ t: 'attack', rolls: 1 }] },
+  assault: { name: 'Line of Inquiry', color: 'neutral', role: 'attack', rarity: 'starter', parts: [{ t: 'attack', rolls: 3 }] },
+  relocate: { name: 'Relocate', color: 'neutral', role: 'move', rarity: 'starter', parts: [{ t: 'move', n: 1 }] },
+  muster: { name: 'Muster', color: 'neutral', role: 'muster', rarity: 'starter', parts: [{ t: 'muster', n: 4 }] },
+  forgotten: { name: 'Forgotten Fact', color: 'curse', role: 'curse', rarity: 'curse', unplayable: true, parts: [] },
+
+  // red — raw force
+  r_burst: { name: 'Boiler Burst', color: 'red', role: 'attack', rarity: 'common', parts: [{ t: 'attack', rolls: 4 }] },
+  r_over: { name: 'Overpressure', color: 'red', role: 'attack', rarity: 'common', parts: [{ t: 'attack', rolls: 2, die: 1 }] },
+  r_rush: { name: 'Steam Rush', color: 'red', role: 'move', rarity: 'common', parts: [{ t: 'move', n: 1 }, { t: 'attack', rolls: 2 }] },
+  r_stoke: { name: 'Stoke the Furnace', color: 'red', role: 'muster', rarity: 'uncommon', parts: [{ t: 'muster', n: 5 }] },
+  r_scorch: { name: 'Scorch', color: 'red', role: 'utility', rarity: 'uncommon', parts: [{ t: 'weaken', n: 3 }] },
+  r_firestorm: { name: 'Firestorm', color: 'red', role: 'attack', rarity: 'rare', parts: [{ t: 'attack', rolls: 6, die: 1 }] },
+  // blue — precision & insight
+  b_lens: { name: 'Ground Lens', color: 'blue', role: 'attack', rarity: 'common', parts: [{ t: 'attack', rolls: 2, hi: 1 }] },
+  b_scope: { name: 'Telescope', color: 'blue', role: 'muster', rarity: 'common', parts: [{ t: 'muster', n: 3 }], draw: 1 },
+  b_periscope: { name: 'Periscope', color: 'blue', role: 'move', rarity: 'common', parts: [{ t: 'move', n: 1 }], draw: 1 },
+  b_spectro: { name: 'Spectroscope', color: 'blue', role: 'attack', rarity: 'uncommon', parts: [{ t: 'attack', rolls: 3, def: 1 }] },
+  b_insight: { name: 'Insight', color: 'blue', role: 'utility', rarity: 'uncommon', parts: [], draw: 2 },
+  b_focal: { name: 'Focal Point', color: 'blue', role: 'attack', rarity: 'rare', parts: [{ t: 'attack', rolls: 4, hi: 1, tie: 1 }] },
+  // yellow — movement & structure
+  y_gears: { name: 'Gear Train', color: 'yellow', role: 'move', rarity: 'common', parts: [{ t: 'move', n: 2 }] },
+  y_rivets: { name: 'Rivet Wall', color: 'yellow', role: 'utility', rarity: 'common', parts: [{ t: 'shield', n: 2 }] },
+  y_crank: { name: 'Crank', color: 'yellow', role: 'muster', rarity: 'common', parts: [{ t: 'muster', n: 3 }, { t: 'move', n: 1 }] },
+  y_rail: { name: 'Pneumatic Line', color: 'yellow', role: 'move', rarity: 'uncommon', parts: [{ t: 'move', n: 1, chain: 1 }] },
+  y_lever: { name: 'Lever & Fulcrum', color: 'yellow', role: 'attack', rarity: 'uncommon', parts: [{ t: 'attack', rolls: 3, tie: 1 }] },
+  y_railway: { name: 'Grand Railway', color: 'yellow', role: 'move', rarity: 'rare', parts: [{ t: 'move', n: 3, chain: 1 }] },
+  // green — growth
+  g_tincture: { name: 'Tincture', color: 'green', role: 'muster', rarity: 'common', parts: [{ t: 'muster', n: 4 }] },
+  g_catalyst: { name: 'Catalyst', color: 'green', role: 'attack', rarity: 'common', parts: [{ t: 'attack', rolls: 3 }] },
+  g_transmute: { name: 'Transmute', color: 'green', role: 'utility', rarity: 'common', parts: [{ t: 'weaken', n: 2 }, { t: 'muster', n: 2 }] },
+  g_elixir: { name: 'Elixir', color: 'green', role: 'muster', rarity: 'uncommon', parts: [{ t: 'muster', n: 3, nodes: 2 }] },
+  g_sprout: { name: 'Cultivate', color: 'green', role: 'move', rarity: 'uncommon', parts: [{ t: 'move', n: 1 }, { t: 'muster', n: 2 }] },
+  g_stone: { name: "Philosopher's Stone", color: 'green', role: 'utility', rarity: 'rare', parts: [], income: 1, exhaust: true },
 };
 for (const [id, c] of Object.entries(CARDS)) c.id = id;
 
-const RARITY_COST = { common: 4, uncommon: 6, rare: 9 };
+const RARITY_COST = { common: 5, uncommon: 7, rare: 10 };
 
 const RELICS = {
-  astrolabe: { name: 'Brass Astrolabe', glyph: '✺', text: '+1 Inquiry per turn.' },
+  astrolabe: { name: 'Brass Astrolabe', glyph: '✺', text: '+1 income per turn.' },
   diff_engine: { name: 'Difference Engine', glyph: '▦', text: '+1 hand size.' },
   chronometer: { name: 'Pocket Chronometer', glyph: '◷', text: 'Entropy only rises every other turn.' },
   leyden: { name: 'Leyden Jar', glyph: 'ϟ', text: 'Your first roll each turn: +1 to your highest die.' },
-  tubes: { name: 'Pneumatic Tubes', glyph: '⇄', text: '+1 Fortify per turn.' },
-  inkwell: { name: 'Brass Inkwell', glyph: '✒', text: '+1 Brass whenever you conquer a node.' },
+  tubes: { name: 'Pneumatic Tubes', glyph: '⇄', text: 'Every move card gets +1 move.' },
+  inkwell: { name: 'Brass Inkwell', glyph: '✒', text: '+2 Brass whenever you conquer a node.' },
   lamp: { name: 'Phlogiston Lamp', glyph: '☀', text: 'Your first conquest each turn gains +2 Inquiries.' },
   ballast: { name: 'Ballast Tanks', glyph: '▼', text: 'Your nodes with 4+ Inquiries get +1 to their highest defense die.' },
-  steam_press: { name: 'Steam Press', glyph: '♒', text: '+1 Brass at the start of each turn.' },
-  lab_book: { name: "Laboratory Journal", glyph: '✎', text: 'The first Ally ability you trigger each turn also gives +1 Inquiry.' },
-  orrery: { name: 'Orrery', glyph: '♁', text: 'Synthesis bonuses give +1 more Inquiry.' },
+  lab_book: { name: 'Laboratory Journal', glyph: '✎', text: 'Every Muster deploys +1.' },
+  orrery: { name: 'Orrery', glyph: '♁', text: 'Synthesis bonuses give +1 more income.' },
   shears: { name: "Archivist's Shears", glyph: '✂', text: 'Removing cards at shops costs 3 less.' },
   galvanometer: { name: 'Galvanometer', glyph: '≋', text: 'Effects that make enemies lose Doubts remove 1 more.' },
+  bellows: { name: 'Clockwork Bellows', glyph: '❂', text: 'Every attack card gets +1 roll.' },
 };

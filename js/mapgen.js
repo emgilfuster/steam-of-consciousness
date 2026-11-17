@@ -35,10 +35,8 @@ function generateMap(rng) {
   function edgeOk(a, b) {
     const A = nodes[a], B = nodes[b];
     for (const e of edges) {
-      if (e.a === a || e.a === b || e.b === a || e.b === b) {
-        if ((e.a === a && e.b === b) || (e.a === b && e.b === a)) return false;
-        continue;
-      }
+      if ((e.a === a && e.b === b) || (e.a === b && e.b === a)) return false;
+      if (e.tunnel || e.a === a || e.a === b || e.b === a || e.b === b) continue;
       if (segCross(A, B, nodes[e.a], nodes[e.b])) return false;
     }
     for (const n of nodes) {
@@ -53,14 +51,14 @@ function generateMap(rng) {
     const pts = samplePoints(def.cx, def.cy, def.r, def.n, def.minD);
     const ids = pts.map((p) => {
       const node = { id: nodes.length, cluster: clusters.length, x: Math.round(p.x), y: Math.round(p.y),
-        type: 'normal', owner: 'enemy', troops: 1, kind: 'misconception', elite: false, name: '', claimed: false, wards: [] };
+        type: 'normal', owner: 'enemy', troops: 1, kind: 'misconception', elite: false, claimed: false, wards: [] };
       nodes.push(node);
       return node.id;
     });
     const cl = { id: clusters.length, role: def.role, disc: def.disc || null, cx: def.cx, cy: def.cy, r: def.r,
       nodes: ids, keystone: ids[0], mastered: false, diff: def.diff || 0 };
     clusters.push(cl);
-    // Intra-cluster edges: MST (Kruskal) then extra short edges for an expander-ish feel
+    // Intra-cluster edges: MST (Kruskal) then extra short edges for a well-connected feel
     const pairs = [];
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.push([ids[i], ids[j], dist(nodes[ids[i]], nodes[ids[j]])]);
     pairs.sort((p, q) => p[2] - q[2]);
@@ -82,11 +80,13 @@ function generateMap(rng) {
     return cl;
   }
 
+  const bridgeEnds = new Set();
   function bridge(clA, clB, gate, count = 1) {
     const cand = [];
     for (const a of clA.nodes) for (const b of clB.nodes) {
       if (a === clA.keystone || b === clB.keystone) continue;
-      cand.push([a, b, dist(nodes[a], nodes[b])]);
+      const reuse = (bridgeEnds.has(a) ? 40 : 0) + (bridgeEnds.has(b) ? 40 : 0);
+      cand.push([a, b, dist(nodes[a], nodes[b]) + reuse]);
     }
     cand.sort((p, q) => p[2] - q[2]);
     const used = new Set();
@@ -96,79 +96,92 @@ function generateMap(rng) {
       if (used.has(a) || used.has(b)) continue;
       if (!edgeOk(a, b)) continue;
       edges.push({ a, b, gate });
-      used.add(a); used.add(b); made++;
+      used.add(a); used.add(b); bridgeEnds.add(a); bridgeEnds.add(b); made++;
     }
-    if (made === 0 && cand.length) { const [a, b] = cand[0]; edges.push({ a, b, gate }); }
+    if (made === 0) tunnel(clA, clB, gate);
+  }
+  // Underground connection between distant clusters: drawn as a dashed curve, ignores crossings.
+  function tunnel(clA, clB, gate) {
+    const pick = (cl, toward) => cl.nodes.filter((id) => id !== cl.keystone)
+      .map((id) => [id, dist(nodes[id], toward) + (bridgeEnds.has(id) ? 60 : 0)])
+      .sort((p, q) => p[1] - q[1])[0][0];
+    const a = pick(clA, { x: clB.cx, y: clB.cy }), b = pick(clB, { x: clA.cx, y: clA.cy });
+    bridgeEnds.add(a); bridgeEnds.add(b);
+    const A = nodes[a], B = nodes[b];
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, len = dist(A, B);
+    let px = -(B.y - A.y) / len, py = (B.x - A.x) / len;
+    // bow away from the map centre
+    if ((mx + px) ** 2 + (my + py) ** 2 < (mx - px) ** 2 + (my - py) ** 2) { px = -px; py = -py; }
+    const k = len * 0.22;
+    edges.push({ a, b, gate, tunnel: true, qx: Math.round(mx + px * k), qy: Math.round(my + py * k) });
   }
 
-  // --- Layout ---
-  const discs = rng.shuffle(Object.keys(DISCIPLINES)).slice(0, 5);
+  // --- Layout: start on the left, 4 disciplines around the centre ---
+  const discs = rng.shuffle(Object.keys(DISCIPLINES));
   const center = makeCluster({ role: 'center', cx: 0, cy: 0, r: 180, n: 12, minD: 60 });
-  const angles = [144, 216, 288, 0, 72];
+  const angles = [145, 215, 325, 35];
   const middles = angles.map((deg, i) => {
-    const a = ((deg + rng.int(-7, 7)) * Math.PI) / 180, R = 370 + rng.int(-15, 15);
-    return makeCluster({ role: 'middle', disc: discs[i], cx: Math.round(Math.cos(a) * R), cy: Math.round(Math.sin(a) * R),
-      r: 105, n: 7, minD: 56, diff: 0 });
+    const a = ((deg + rng.int(-6, 6)) * Math.PI) / 180;
+    return makeCluster({ role: 'middle', disc: discs[i], cx: Math.round(Math.cos(a) * 420), cy: Math.round(Math.sin(a) * 330),
+      r: 115, n: 8, minD: 56 });
   });
-  const start = makeCluster({ role: 'start', cx: -640, cy: rng.int(-20, 20), r: 85, n: 5, minD: 56 });
+  const start = makeCluster({ role: 'start', cx: -700, cy: rng.int(-20, 20), r: 85, n: 5, minD: 56 });
 
-  // Bridges
-  for (let i = 0; i < 5; i++) bridge(middles[i], middles[(i + 1) % 5], 1);
-  bridge(start, middles[0], 1);
-  bridge(start, middles[1], 1);
+  // Bridges (expander-ish: the start reaches every discipline, every discipline reaches every other)
+  bridge(start, middles[0], 1); bridge(start, middles[1], 1);
+  for (let i = 0; i < 4; i++) bridge(middles[i], middles[(i + 1) % 4], 1);
   for (const m of middles) bridge(m, center, 2, rng.chance(0.5) ? 2 : 1);
+  tunnel(start, middles[2], 1); tunnel(start, middles[3], 1);
+  tunnel(middles[0], middles[2], 1); tunnel(middles[1], middles[3], 1);
 
   // --- Contents ---
-  // middle difficulty: 2 easy, 2 medium, 1 hard
-  rng.shuffle([0, 0, 1, 1, 2]).forEach((d, i) => (middles[i].diff = d));
-  const shopFlags = rng.shuffle([true, true, true, false, false]);
+  rng.shuffle([0, 1, 1, 2]).forEach((d, i) => (middles[i].diff = d));
+  const shopFlags = rng.shuffle([true, true, false, false]);
 
-  // start cluster
   {
     const ids = start.nodes;
     const origin = ids.slice(1).reduce((best, id) => (nodes[id].x < nodes[best].x ? id : best), ids[1]);
     start.origin = origin;
+    // the origin must border at least one ordinary node, not just the keystone
+    const nbs = edges.filter((e) => e.a === origin || e.b === origin).map((e) => (e.a === origin ? e.b : e.a));
+    if (!nbs.some((id) => id !== start.keystone && nodes[id].cluster === start.id)) {
+      const near = ids.filter((id) => id !== origin && id !== start.keystone).sort((p, q) => dist(nodes[p], nodes[origin]) - dist(nodes[q], nodes[origin]))[0];
+      edges.push({ a: origin, b: near, gate: 0 });
+    }
     const rest = rng.shuffle(ids.filter((id) => id !== origin && id !== start.keystone));
-    const names = rng.shuffle(START_CLUSTER.names.slice());
-    rest.forEach((id, i) => { nodes[id].name = names[i]; nodes[id].troops = rng.int(1, 2); });
+    rest.forEach((id) => { nodes[id].troops = rng.int(1, 2); });
     const t = nodes[rest[0]]; t.type = 'treasure'; t.owner = 'none'; t.troops = 0; t.kind = null;
-    const k = nodes[start.keystone]; k.type = 'keystone'; k.kind = 'paradigm'; k.troops = 5; k.name = START_CLUSTER.keystone;
-    const o = nodes[origin]; o.type = 'origin'; o.owner = 'player'; o.troops = 4; o.kind = null; o.name = START_CLUSTER.origin; o.claimed = true;
+    const k = nodes[start.keystone]; k.type = 'keystone'; k.kind = 'paradigm'; k.troops = 4;
+    const o = nodes[origin]; o.type = 'origin'; o.owner = 'player'; o.troops = 4; o.kind = null; o.claimed = true;
   }
-  // middle clusters
   const kinds = ['misconception', 'dogma', 'confusion'];
+  const primaries = rng.shuffle(['misconception', 'dogma', 'confusion', rng.pick(kinds)]);
   middles.forEach((cl, ci) => {
-    const D = DISCIPLINES[cl.disc];
-    const primary = kinds[ci % 3 === 0 ? rng.int(0, 2) : ci % 3];
-    cl.primary = primary;
-    const names = rng.shuffle(D.names.slice());
+    cl.primary = primaries[ci];
     const rest = rng.shuffle(cl.nodes.filter((id) => id !== cl.keystone));
-    rest.forEach((id, i) => {
-      const n = nodes[id]; n.name = names[i];
-      n.kind = rng.chance(0.7) ? primary : 'misconception';
-      n.troops = rng.int(2, 4) + cl.diff;
+    rest.forEach((id) => {
+      const n = nodes[id];
+      n.kind = rng.chance(0.7) ? cl.primary : 'misconception';
+      n.troops = rng.int(1, 3) + cl.diff;
     });
     const special = nodes[rest[0]];
     special.type = shopFlags[ci] ? 'shop' : 'treasure'; special.owner = 'none'; special.troops = 0; special.kind = null;
-    const elite = nodes[rest[1]]; elite.type = 'elite'; elite.elite = true; elite.troops = 6 + cl.diff;
-    const k = nodes[cl.keystone]; k.type = 'keystone'; k.kind = 'paradigm'; k.troops = 9 + 2 * cl.diff; k.name = D.keystone;
+    const elite = nodes[rest[1]]; elite.type = 'elite'; elite.elite = true; elite.troops = 5 + cl.diff;
+    const k = nodes[cl.keystone]; k.type = 'keystone'; k.kind = 'paradigm'; k.troops = 7 + 2 * cl.diff;
   });
-  // center
   {
-    const names = rng.shuffle(CENTER_CLUSTER.names.slice());
     const rest = rng.shuffle(center.nodes.filter((id) => id !== center.keystone));
-    rest.forEach((id, i) => {
-      const n = nodes[id]; n.name = names[i];
-      n.kind = rng.pick(kinds); n.troops = rng.int(4, 6);
+    rest.forEach((id) => {
+      const n = nodes[id];
+      n.kind = rng.pick(kinds); n.troops = rng.int(3, 5);
       n.wards = [WARD_OF[rng.pick(discs)]];
     });
     const shop = nodes[rest[0]]; shop.type = 'shop'; shop.owner = 'none'; shop.troops = 0; shop.kind = null; shop.wards = [];
     const tr = nodes[rest[1]]; tr.type = 'treasure'; tr.owner = 'none'; tr.troops = 0; tr.kind = null; tr.wards = [];
-    for (const id of [rest[2], rest[3]]) { const e = nodes[id]; e.type = 'elite'; e.elite = true; e.troops = 9; }
-    const k = nodes[center.keystone]; k.type = 'keystone'; k.kind = 'paradigm'; k.troops = 18; k.name = CENTER_CLUSTER.keystone;
+    for (const id of [rest[2], rest[3]]) { const e = nodes[id]; e.type = 'elite'; e.elite = true; e.troops = 7; }
+    const k = nodes[center.keystone]; k.type = 'keystone'; k.kind = 'paradigm'; k.troops = 14;
     k.wards = rng.shuffle(discs.slice()).slice(0, 3).map((d) => WARD_OF[d]);
   }
-  nodes.forEach((n) => (n.initial = n.troops));
 
   const adj = nodes.map(() => []);
   edges.forEach((e, i) => { adj[e.a].push({ to: e.b, gate: e.gate, edge: i }); adj[e.b].push({ to: e.a, gate: e.gate, edge: i }); });
