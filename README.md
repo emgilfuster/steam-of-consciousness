@@ -2,6 +2,8 @@
 
 *A steampunk deckbuilding roguelike on the rules of Risk — where you conquer knowledge, not land.*
 
+**▶ [Play online](https://emgilfuster.codeberg.page/steam-of-consciousness/)** — runs in your browser, nothing to install.
+
 ![Gameplay: an attack into the Boiler Halls during Phase II](docs/gameplay.jpg)
 
 You wake up in the **Fog of Ignorance** with nothing but Curiosity. Push your Inquiries across a
