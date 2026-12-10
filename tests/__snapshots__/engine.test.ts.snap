@@ -1,0 +1,67 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`engine > golden runs 1`] = `
+{
+  "gold-1": {
+    "brass": 3,
+    "deck": "assault assault muster muster muster probe probe probe r_over relocate relocate",
+    "entropy": 2,
+    "over": "lose",
+    "owners": "eeeneeeneeeeeeeeeneeeeeeeeeneeeeneeeeeeeeeneeneee",
+    "phase": 1,
+    "principles": [],
+    "relics": [],
+    "reserve": 4,
+    "stats": {
+      "cardsPlayed": 9,
+      "conquered": 1,
+      "lost": 2,
+    },
+    "troops": 179,
+    "turn": 3,
+  },
+  "gold-2": {
+    "brass": 5,
+    "deck": "assault assault b_insight b_lens b_periscope b_scope b_spectro b_spectro forgotten g_tincture g_transmute muster muster muster probe probe probe r_over r_rush relocate relocate y_gears y_rail",
+    "entropy": 9,
+    "over": "lose",
+    "owners": "eeeeeneneeeeeneeeeeeeeeeeeeeeneeeeeeeeneeeeeeeeee",
+    "phase": 2,
+    "principles": [],
+    "relics": [
+      "orrery",
+      "ballast",
+      "astrolabe",
+    ],
+    "reserve": 9,
+    "stats": {
+      "cardsPlayed": 40,
+      "conquered": 14,
+      "lost": 15,
+    },
+    "troops": 212,
+    "turn": 10,
+  },
+  "gold-3": {
+    "brass": 23,
+    "deck": "assault assault b_lens b_spectro forgotten forgotten forgotten forgotten forgotten muster muster muster probe probe probe r_burst relocate relocate y_gears",
+    "entropy": 44,
+    "over": "lose",
+    "owners": "eeeeeeeeneneeeneeeeeeeeeneeeeeeeneeeeeneeeeeeeeee",
+    "phase": 2,
+    "principles": [],
+    "relics": [
+      "ballast",
+      "orrery",
+    ],
+    "reserve": 20,
+    "stats": {
+      "cardsPlayed": 126,
+      "conquered": 40,
+      "lost": 41,
+    },
+    "troops": 577,
+    "turn": 45,
+  },
+}
+`;

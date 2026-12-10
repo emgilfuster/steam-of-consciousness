@@ -1,0 +1,78 @@
+/* Palette, fonts, base elements */
+:root {
+  --bg: #15100b;
+  --panel: #231a12;
+  --panel2: #2d2218;
+  --line: #5a4630;
+  --brass: #c9a24a;
+  --brass-hi: #f0d38a;
+  --copper: #b8693a;
+  --verdigris: #4fb39a;
+  --oxblood: #a3413a;
+  --text: #eadcc0;
+  --muted: #a08f74;
+  --parch: #e9dab6;
+  --ink: #2b2017;
+  --serif: 'IM Fell English', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --display: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 15px;
+  overflow: hidden;
+}
+.hidden {
+  display: none !important;
+}
+button {
+  font-family: var(--display);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  cursor: pointer;
+  background: linear-gradient(#f0d38a, #b88c3a);
+  border: 1px solid #6b4f22;
+  border-radius: 4px;
+  padding: 6px 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 2px 0 #4a3418;
+}
+button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.ghost {
+  background: transparent;
+  color: var(--brass-hi);
+  border-color: var(--line);
+  box-shadow: none;
+}
+button.small {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+kbd {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.7;
+  margin-left: 4px;
+}

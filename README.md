@@ -12,15 +12,18 @@ procedurally generated knowledge graph, master the disciplines of natural philos
 
 ## Play
 
-No build step, no dependencies, works offline: **open `index.html` in a browser.**
-
-Or serve the folder with any static file server, e.g.:
+Online: see the link above. To run it locally you need [Node.js](https://nodejs.org) 20.19 or newer:
 
 ```bash
-python3 -m http.server 8000
+npm install
 ```
 
-To replay a specific map, add `?seed=your-seed` to the URL, or open the *seed* toggle on the title screen.
+```bash
+npm run dev
+```
+
+Then open the address it prints. To replay a specific map, add `?seed=your-seed` to the URL, or open the *seed*
+toggle on the title screen.
 
 ## How it plays
 
@@ -51,17 +54,28 @@ Press **H** in game for the full rules and a legend of the card symbols.
 
 ## Project
 
-Plain JavaScript, loaded as classic scripts so it runs straight from `file://`.
+TypeScript, built with [Vite](https://vite.dev), tested with [Vitest](https://vitest.dev). The rules engine is
+independent of the browser, so the same code can later run inside a desktop or mobile app.
 
-| File | What it does |
-|------|--------------|
-| `index.html`, `style.css` | Page shell and steampunk styling |
-| `js/rng.js` | Seeded RNG with separate streams for map, loot, dice, AI and deck |
-| `js/data.js` | Cards, relics, disciplines, principles, wards, enemy kinds |
-| `js/mapgen.js` | Procedural cluster graph with bridges and tunnels |
-| `js/game.js` | Rules: turns, card actions, dice, conquest, rewards, enemy AI |
-| `js/ui.js` | SVG map, panels, modals, input |
+| Path | What it is |
+|------|------------|
+| `src/content/` | Cards, relics, disciplines, enemies, text, and every balance number |
+| `src/core/` | The rules engine: map generation, turns, cards, dice, rewards, enemy AI |
+| `src/ui/` | The browser front end: SVG map, panels, modals, input, styles |
+| `tests/` | Engine, map and content tests, including golden full-game runs |
+| `tools/` | A simple bot and a headless simulator for balance checks |
 
+| Command | Does |
+|---------|------|
+| `npm run dev` | Development server with live reload |
+| `npm run build` | Static site in `dist/` (works from any sub-path, fully offline) |
+| `npm run preview` | Serve the built site |
+| `npm test` | Run the tests |
+| `npm run check` | Typecheck, formatting and tests (what CI runs) |
+| `npm run sim -- 200` | Play 200 bot games headlessly and print a summary |
+| `npm run format` | Format the code with Prettier |
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — how the code is organized and the rules that keep it that way
 - [DESIGN.md](DESIGN.md) — the current rules and design decisions
 - [ROADMAP.md](ROADMAP.md) — ideas for what comes next (smarter, scheming enemies first)
 
@@ -69,7 +83,7 @@ Plain JavaScript, loaded as classic scripts so it runs straight from `file://`.
 
 A playable prototype. Balance is based on a handful of playtests; feedback welcome.
 
-The title font (Cinzel, IM Fell English) loads from Google Fonts when online and falls back to system serif fonts offline.
+The fonts (Cinzel and IM Fell English, both under the SIL Open Font License) are bundled, so the game runs fully offline.
 
 ## Credits
 

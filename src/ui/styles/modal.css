@@ -1,0 +1,101 @@
+/* Modals and toast */
+/* modal */
+#modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-items: center;
+  background: rgba(8, 5, 3, 0.72);
+  z-index: 20;
+}
+#modal.open {
+  display: grid;
+}
+.mbox {
+  background: radial-gradient(ellipse at top, #3a2b1b, #1e160e);
+  border: 2px solid var(--accent, var(--brass));
+  border-radius: 10px;
+  padding: 20px 26px;
+  max-width: min(920px, 92vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px #000;
+}
+.mbox h2 {
+  font-family: var(--display);
+  color: var(--accent, var(--brass-hi));
+  margin: 0 0 8px;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+.mbox p {
+  line-height: 1.45;
+}
+.mbox.phase {
+  max-width: 560px;
+  text-align: center;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin: 16px 0 10px;
+}
+.choices.deckview {
+  gap: 10px;
+}
+.relic-show {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1a130c;
+  border: 1px solid var(--brass);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 10px auto;
+  max-width: 460px;
+}
+.relic-show .rg {
+  font-size: 30px;
+  color: var(--brass-hi);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--brass);
+  display: grid;
+  place-items: center;
+}
+.mbox.over.win {
+  --accent: #9fe8d0;
+}
+.mbox.over.lose {
+  --accent: #f0907f;
+}
+.mbox .stats {
+  color: var(--muted);
+  text-align: center;
+}
+.mbox.help {
+  max-width: 720px;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 236px;
+  transform: translateX(-50%) translateY(20px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  background: #2d2218;
+  border: 1px solid var(--brass);
+  border-radius: 6px;
+  padding: 8px 16px;
+  transition: all 0.25s;
+  color: var(--parch);
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%);
+}

@@ -1,0 +1,228 @@
+/* Cards and symbol tokens */
+/* cards */
+.card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 112px;
+  height: 168px;
+  border-radius: 9px;
+  padding: 0 0 6px;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--tag) 55%, #f3e6c4) 0 22%, #efe1bd 22% 100%);
+  color: var(--ink);
+  border: 3px solid var(--tag);
+  box-shadow: 0 3px 8px #000a;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+  overflow: visible;
+}
+.card.col-neutral {
+  background: linear-gradient(170deg, #cdb88f 0 22%, #e9dab6 22% 100%);
+  border-color: #8a7350;
+}
+.card.col-curse {
+  background: linear-gradient(170deg, #6b5f55, #4a423a);
+  border-color: #3a332c;
+}
+.card.in-hand,
+.card.pickable {
+  cursor: pointer;
+}
+.card.in-hand:hover,
+.card.pickable:hover {
+  transform: translateY(-8px);
+  box-shadow:
+    0 10px 18px #000c,
+    0 0 0 2px var(--tag);
+}
+.card.busy {
+  opacity: 0.55;
+}
+.card.dead {
+  filter: grayscale(0.6);
+}
+.card.poor {
+  opacity: 0.5;
+}
+.card.sold {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: #1a130c;
+  box-shadow: none;
+  border: 2px dashed var(--line);
+}
+.c-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 8px;
+  height: 34px;
+}
+.c-role {
+  font-size: 22px;
+  color: #1b130b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.c-pips {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #1b130b;
+  opacity: 0.7;
+}
+.c-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+}
+.part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.then {
+  font-size: 12px;
+  color: #8a7350;
+  line-height: 1;
+}
+.c-exhaust {
+  position: absolute;
+  top: 38px;
+  right: 6px;
+  font-size: 13px;
+  color: #7a2a22;
+  font-weight: bold;
+}
+.c-key {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--brass-hi);
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--brass);
+}
+.c-price {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--brass-hi);
+  border: 1px solid var(--brass);
+  border-radius: 10px;
+  padding: 1px 10px;
+  font-family: var(--display);
+  font-size: 13px;
+}
+/* symbol tokens */
+.ic {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  font-size: 30px;
+  line-height: 1;
+  color: #24190f;
+  font-family: 'Segoe UI Symbol', 'Apple Symbols', var(--serif);
+}
+.ic b {
+  font-family: var(--display);
+  font-size: 22px;
+}
+.ic.mod {
+  font-size: 18px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.08);
+}
+.ic.mod.foe {
+  color: #8a2a20;
+}
+.ic.wk {
+  color: #8a2a20;
+}
+.ic.sh {
+  color: #2a5a8a;
+}
+.ic.ms {
+  color: #1f6a3a;
+}
+.ic.dr {
+  color: #2a4a7a;
+}
+.ic.inc {
+  color: #7a5a10;
+}
+.ic.curse {
+  color: #2a2420;
+  font-size: 40px;
+}
+.mods-row {
+  display: flex;
+  gap: 3px;
+}
+.panel .ic,
+.queue .ic,
+.lg-i .ic {
+  color: var(--parch);
+  font-size: 22px;
+}
+.panel .ic b,
+.queue .ic b,
+.lg-i .ic b {
+  font-size: 16px;
+  color: var(--brass-hi);
+}
+.panel .ic.mod,
+.lg-i .ic.mod {
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 15px;
+}
+.big-tok {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 2px 0 6px;
+}
+.queue {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  border-top: 1px dotted var(--line);
+  padding-top: 4px;
+}
+.mini.active {
+  outline: 2px solid var(--tag);
+}
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+  margin: 8px 0 12px;
+}
+.lg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.lg-i {
+  min-width: 74px;
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+}
